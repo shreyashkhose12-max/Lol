@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise for Sumit</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f8e1e7, #fce4ec, #ffebee); /* Soft pastel pinks and beiges */
+            color: #5d4e37; /* Soft brown for text */
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .phone-container {
+            width: 100%;
+            max-width: 390px; /* Max width for phone screen */
+            height: 100vh; /* Full viewport height for vertical scroll */
+            background: rgba(255, 255, 255, 0.9); /* Semi-transparent white for phone feel */
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            overflow-y: auto; /* Enable scrolling */
+            position: relative;
+        }
+        .screen {
+            height: 100vh; /* Each screen takes full height */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+        .screen.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .text {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .typing {
+            border-right: 2px solid #5d4e37;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 50% { border-color: transparent; }
+            51%, 100% { border-color: #5d4e37; }
+        }
+        .gif {
+            width: 100%;
+            max-width: 300px;
+            height: auto;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+        .countdown {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #d81b60; /* Soft red */
+            text-shadow: 0 0 10px rgba(216, 27, 96, 0.5); /* Soft glow */
+            margin-top: 20px;
+        }
+        .buttons {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        button {
+            background: linear-gradient(135deg, #fce4ec, #f8bbd9);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        .response {
+            display: none;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            animation: fadeIn 1s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .heart {
+            position: absolute;
+            font-size: 2rem;
+            color: #e91e63;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+        .music-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            padding: 5px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        audio {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-container">
+        <!-- Background music toggle -->
+        <button class="music-toggle" onclick="toggleMusic()">ðµ</button>
+        <audio id="bg-music" loop muted>
+            <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.wav" type="audio/wav"> <!-- Placeholder: Replace with a soft romantic music URL -->
+        </audio>
+
+        <!-- Screen 1: Opening -->
+        <div class="screen" id="screen1">
+            <img src="https://media.giphy.com/media/3o7TKz9bX9Z8LxQ8q8/giphy.gif" alt="Cute opening GIF" class="gif"> <!-- Cute looping GIF -->
+            <div class="text" id="text1"></div>
+        </div>
+
+        <!-- Screen 2: Second -->
+        <div class="screen" id="screen2">
+            <img src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" alt="Friendly GIF" class="gif"> <!-- Aesthetic looping GIF -->
+            <div class="text" id="text2"></div>
+        </div>
+
+        <!-- Screen 3: Birthday -->
+        <div class="screen" id="screen3">
+            <img src="https://media.giphy.com/media/3o7TKz9bX9Z8LxQ8q8/giphy.gif" alt="Birthday GIF" class="gif"> <!-- Reusing or similar cute GIF -->
+            <div class="text" id="text3"></div>
+        </div>
+
+        <!-- Screen 4: Countdown -->
+        <div class="screen" id="screen4">
+            <img src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif" alt="Countdown GIF" class="gif"> <!-- Exciting but soft GIF -->
+            <div class="text" id="text4"></div>
+            <div class="countdown" id="countdown"></div>
+        </div>
+
+        <!-- Screen 5: Fifth -->
+        <div class="screen" id="screen5">
+            <img src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" alt="Thinking GIF" class="gif"> <!-- Aesthetic GIF -->
+            <div class="text" id="text5"></div>
+        </div>
+
+        <!-- Screen 6: Final -->
+        <div class="screen" id="screen6">
+            <img src="https://media.giphy.com/media/3o7TKz9bX9Z8LxQ8q8/giphy.gif" alt="Romantic GIF" class="gif"> <!-- Cute romantic GIF -->
+            <div class="text" id="text6"></div>
+            <div class="buttons">
+                <button onclick="respond('Yes ð')">Yes ð</button>
+                <button onclick="respond('Of course ð«¶')">Of course ð«¶</button>
+            </div>
+            <div class="response" id="response"></div>
+            <div class="hearts" id="hearts"></div>
+        </div>
+    </div>
+
+    <script>
+        // Typing animation function
+        function typeText(elementId, text, speed = 50) {
+            const element = document.getElementById(elementId);
+            let i = 0;
+            element.classList.add('typing');
+            const timer = setInterval(() => {
+                element.innerHTML += text.charAt(i);
+                i++;
+                if (i > text.length - 1) {
+                    clearInterval(timer);
+                    element.classList.remove('typing');
+                }
+            }, speed);
+        }
+
+        // Intersection Observer for scroll-based activation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    // Trigger typing based on screen
+                    const id = entry.target.id;
+                    if (id === 'screen1') typeText('text1', "Hey Sumit.\n\nItâs 13th February,\nand today is special\nbecause you exist.");
+                    else if (id === 'screen2') typeText('text2', "You donât even try,\nyet somehow\nyou make everything feel lighter.\n\nIâm really glad\nyouâre my person.");
+                    else if (id === 'screen3') typeText('text3', "Happy Birthday ð¤\n\nI hope this year gives you\nsoft moments, loud laughs,\nand everything you deserve.");
+                    else if (id === 'screen4') typeText('text4', "There's something comingâ¦\n\nValentineâs Day begins in");
+                    else if (id === 'screen5') typeText('text5', "And since itâs almost Valentineâsâ¦\n\nI was thinkingâ");
+                    else if (id === 'screen6') typeText('text6', "Sumit,\nwill you be my Valentine? ð");
+                }
+            });
+        }, { threshold: 0.5 });
+
+        // Observe all screens
+        document.querySelectorAll('.screen').forEach(screen => observer.observe(screen));
+
+        // Countdown function
+        function updateCountdown() {
+            const targetDate = new Date('February 14, 2026 00:00:00').getTime(); // Updated to February 14, 2026
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance > 0) {
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                document.getElementById('countdown').innerHTML = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+            } else {
+                document.getElementById('countdown').innerHTML = "It's here!";
+            }
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown(); // Initial call
+
+        // Music toggle
+        function toggleMusic() {
+            const audio = document.getElementById('bg-music');
+            if (audio.muted) {
+                audio.muted = false;
+                audio.play();
+            } else {
+                audio.muted = true;
+                audio.pause();
+            }
+        }
+
+        // Response function
+        function respond(choice) {
+            document.getElementById('response').innerHTML = "I knew it.\n\nHappy Birthday,\nmy Valentine ð¤";
+            document.getElementById('response').style.display = 'block';
+            // Trigger confetti and hearts
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = 'ð';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 3 + 's';
+                document.getElementById('hearts').appendChild(heart);
+                setTimeout(() => heart.remove(), 3000);
+            }
+            // Simple confetti effect (using hearts as proxy)
+        }
+    </script>
+</body>
+</html>
